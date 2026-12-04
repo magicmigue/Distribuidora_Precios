@@ -139,6 +139,11 @@ body {
   background: var(--rojo-oscuro);
 }
 
+.herramientas button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
 /* ==========================================
    CATÁLOGO DIGITAL DE TRES COLUMNAS
    ========================================== */
@@ -220,8 +225,6 @@ body {
   gap: 12px;
   min-width: 0;
 }
-
-/* MODIFICADO: IMÁGENES MÁS GRANDES */
 
 .contenedor-miniatura {
   width: 90px;
@@ -316,6 +319,7 @@ footer p {
    ========================================== */
 
 @media screen and (max-width: 1050px) {
+
   .catalogo {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -326,6 +330,7 @@ footer p {
 }
 
 @media screen and (max-width: 650px) {
+
   .encabezado {
     flex-direction: column;
     text-align: center;
@@ -373,8 +378,6 @@ footer p {
     font-size: 10px;
   }
 
-  /* MODIFICADO: IMÁGENES MÁS GRANDES EN CELULAR */
-
   .contenedor-miniatura {
     width: 80px;
     height: 80px;
@@ -386,14 +389,407 @@ footer p {
 }
 
 /* ==========================================
-   IMPRESIÓN TAMAÑO OFICIO
-   TODO PROPORCIONAL
+   NUEVA IMPRESIÓN HORIZONTAL
+   TAMAÑO OFICIO 330 X 216 MM
    ========================================== */
 
 @page {
-  size: 216mm 330mm;
+  size: 330mm 216mm;
   margin: 5mm;
 }
+
+/* MEDICIÓN TEMPORAL FUERA DE PANTALLA */
+
+.lista-impresion.midiendo {
+  display: block !important;
+  position: absolute !important;
+  left: -100000px;
+  top: 0;
+  width: 320mm;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================
+   DIMENSIONES DE CADA HOJA
+   ========================================== */
+
+.hoja-impresa {
+  width: 320mm;
+  height: 205mm;
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: #111;
+
+  display: grid;
+
+  grid-template-rows:
+    24mm
+    minmax(0, 1fr)
+    7mm;
+
+  gap: 2mm;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ==========================================
+   ENCABEZADO IMPRESO
+   ========================================== */
+
+.cabecera-impresion {
+  display: grid;
+
+  grid-template-columns:
+    65mm
+    minmax(0, 1fr)
+    54mm;
+
+  gap: 2mm;
+  height: 24mm;
+  min-width: 0;
+
+  border-bottom: 1.2mm solid #bd0000;
+
+  padding-bottom: 1.5mm;
+}
+
+/* LOGO ORIGINAL */
+
+.logo-impresion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 2mm;
+
+  background: #bd0000;
+  border-radius: 2mm;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.logo-impresion img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 17mm;
+  object-fit: contain;
+}
+
+/* TÍTULO */
+
+.datos-impresion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 2mm;
+
+  background: #870000;
+  color: white;
+
+  border-radius: 2mm;
+
+  text-align: center;
+  min-width: 0;
+}
+
+.datos-impresion strong {
+  display: block;
+  font-size: 18pt;
+  font-weight: 800;
+  letter-spacing: .5pt;
+  line-height: 1.1;
+}
+
+.datos-impresion p {
+  margin: 1.5mm 0 0;
+  font-size: 8pt;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+/* FECHA */
+
+.fecha-impresion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 2mm;
+
+  background: #f3f3f3;
+  border-radius: 2mm;
+
+  text-align: center;
+  color: #333;
+}
+
+.fecha-impresion strong {
+  font-size: 8pt;
+  margin-bottom: 2mm;
+}
+
+.fecha-impresion span {
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+/* ==========================================
+   CUATRO COLUMNAS DINÁMICAS
+   ========================================== */
+
+.columnas-impresion {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 2.5mm;
+
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  align-items: stretch;
+}
+
+.columna-impresa {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+
+  align-items: stretch;
+}
+
+/* ==========================================
+   RECUADROS DE MARCAS
+   ========================================== */
+
+.bloque-marca-impreso {
+
+  --color-marca: #870000;
+
+  flex: 0 0 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: .7mm;
+
+  background: var(--color-marca);
+
+  border: .3mm solid var(--color-marca);
+  border-radius: 1.5mm;
+
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.bloque-marca-impreso h2 {
+
+  margin: 0;
+
+  padding: 1.1mm .8mm;
+
+  color: white;
+
+  text-align: center;
+
+  font-size: 9pt;
+  font-weight: 800;
+
+  line-height: 1.15;
+
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   TABLAS DE PRODUCTOS
+   ========================================== */
+
+.tabla-marca-impresa {
+  width: 100%;
+
+  table-layout: fixed;
+
+  border-collapse: collapse;
+  border-spacing: 0;
+
+  background: white;
+
+  font-size: 7.5pt;
+  line-height: 1.15;
+}
+
+.tabla-marca-impresa thead {
+  background: #eeeeee;
+  color: #222;
+}
+
+.tabla-marca-impresa th {
+  padding: 1mm .5mm;
+
+  font-size: 6.5pt;
+  font-weight: 800;
+
+  text-align: center;
+
+  border-bottom: .3mm solid var(--color-marca);
+}
+
+.tabla-marca-impresa th:first-child {
+  text-align: left;
+  padding-left: 1mm;
+}
+
+.tabla-marca-impresa td {
+  padding: .6mm .5mm;
+
+  border-bottom: .2mm solid #d5d5d5;
+
+  vertical-align: middle;
+}
+
+.tabla-marca-impresa tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-marca-impresa tbody tr:nth-child(even) {
+  background: #f1f1f1;
+}
+
+.tabla-marca-impresa tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* ==========================================
+   PRODUCTOS Y FOTOGRAFÍAS IMPRESAS
+   ========================================== */
+
+.producto-impreso-contenido {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+
+  min-width: 0;
+}
+
+.foto-impresa {
+  width: 9mm;
+  height: 9mm;
+
+  flex: 0 0 9mm;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.foto-impresa img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.texto-producto-impreso {
+  min-width: 0;
+  flex: 1;
+}
+
+.texto-producto-impreso strong {
+  display: block;
+
+  font-size: 7.5pt;
+  font-weight: 700;
+
+  line-height: 1.15;
+
+  overflow-wrap: anywhere;
+}
+
+.texto-producto-impreso small {
+  display: block;
+
+  margin-top: .5mm;
+
+  color: #555;
+
+  font-size: 6.5pt;
+  font-weight: normal;
+
+  line-height: 1.15;
+
+  overflow-wrap: anywhere;
+}
+
+/* PRECIOS */
+
+.tabla-marca-impresa .precio-impreso {
+  font-size: 7.5pt;
+  font-weight: 800;
+
+  text-align: center;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================
+   PIE DE CADA HOJA
+   ========================================== */
+
+.pie-impresion {
+
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 3mm;
+
+  height: 7mm;
+
+  border-top: .6mm solid #bd0000;
+
+  color: #444;
+
+  font-size: 7.5pt;
+  font-weight: bold;
+}
+
+.numero-pagina {
+  color: #870000;
+  white-space: nowrap;
+}
+
+.vacio-impreso {
+  text-align: center;
+  font-size: 10pt;
+  color: #666;
+}
+
+/* ==========================================
+   CONFIGURACIÓN FINAL DE IMPRESIÓN
+   ========================================== */
 
 @media print {
 
@@ -404,14 +800,16 @@ footer p {
 
   html,
   body {
-    margin: 0;
-    padding: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+
     background: white;
     color: black;
+
     font-family: Arial, Helvetica, sans-serif;
   }
 
-  /* OCULTAR ELEMENTOS DIGITALES */
+  /* OCULTAR CATÁLOGO DIGITAL */
 
   .encabezado,
   .herramientas,
@@ -423,221 +821,55 @@ footer p {
   .contenedor {
     width: 100%;
     max-width: none;
-    margin: 0;
-    padding: 0;
+
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  /*
-    CONTENEDOR COMÚN
-
-    El ancho se determina por el contenido
-    de la tabla y se comparte con la cabecera
-    y el pie mediante CSS Grid.
-  */
+  /* MOSTRAR ÚNICAMENTE LA LISTA */
 
   .lista-impresion {
-    display: inline-grid !important;
-    grid-template-columns: minmax(0, max-content);
-    width: max-content;
-    max-width: 100%;
+
+    display: block !important;
+
+    position: static !important;
+
+    width: 320mm;
+
     margin: 0;
     padding: 0;
-    vertical-align: top;
+
+    visibility: visible !important;
   }
 
-  .cabecera-impresion,
-  .tabla-impresion,
-  .pie-impresion {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    margin-left: 0;
-    margin-right: 0;
+  /* CONSERVAR MEDICIÓN TEMPORAL */
+
+  .lista-impresion.midiendo {
+    position: absolute !important;
+    left: -100000px;
+    top: 0;
+    visibility: hidden !important;
   }
 
-  /* ======================================
-     ENCABEZADO IMPRESO
-     ====================================== */
+  /* SALTO AUTOMÁTICO ENTRE HOJAS */
 
-  .cabecera-impresion {
-    display: grid;
-    grid-template-columns: 58% 42%;
-    gap: 0;
-    min-height: 32mm;
+  .hoja-impresa {
+
+    margin: 0;
     padding: 0;
-    margin: 0;
-    background: white;
-    border: 1px solid #444;
-    border-bottom: none;
-    break-inside: avoid;
-  }
 
-  .logo-impresion {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    padding: 3mm;
-    background: #bd0000;
-  }
-
-  .logo-impresion img {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 26mm;
-    object-fit: contain;
-  }
-
-  .datos-impresion {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    padding: 2mm;
-    background: white;
-    color: black;
-    text-align: center;
-    border-left: 1px solid #444;
-  }
-
-  .datos-impresion strong {
-    display: block;
-    font-size: 9pt;
-    font-weight: 800;
-    line-height: 1.15;
-  }
-
-  .datos-impresion p {
-    margin: 2mm 0 0;
-    font-size: 7pt;
-    line-height: 1.15;
-    font-style: italic;
-    text-decoration: underline;
-  }
-
-  /* ======================================
-     TABLA AJUSTADA AL CONTENIDO
-     ====================================== */
-
-  .tabla-impresion {
-    table-layout: auto;
-    border-collapse: collapse;
-    border-spacing: 0;
-    border: 1px solid #444;
-    font-size: 8.5pt;
-    line-height: 1.05;
-  }
-
-  .tabla-impresion thead {
-    display: table-header-group;
-  }
-
-  .tabla-impresion thead th {
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    padding: 2px 5px;
-    background: #bd0000;
-    color: white;
-    border: 1px solid #444;
-    font-size: 8pt;
-    font-weight: bold;
-    line-height: 1.1;
-    text-align: center;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-
-  /* QUITAR ANCHOS PORCENTUALES */
-
-  .tabla-impresion thead th:first-child,
-  .tabla-impresion thead th:nth-child(2),
-  .tabla-impresion thead th:nth-child(3),
-  .tabla-impresion thead th:nth-child(4) {
-    width: auto;
-  }
-
-  /* FILAS DE PRODUCTOS */
-
-  .tabla-impresion tbody tr:not(.fila-marca) td {
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    height: auto;
-    margin: 0;
-    padding: 1px 5px;
-    border: 1px solid #777;
-    font-size: 8.5pt;
-    font-weight: 600;
-    line-height: 1.05;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-
-  .tabla-impresion tbody tr:not(.fila-marca) td:first-child {
-    text-align: left;
-  }
-
-  .tabla-impresion tbody tr:not(.fila-marca) td:nth-child(2),
-  .tabla-impresion tbody tr:not(.fila-marca) td:nth-child(3),
-  .tabla-impresion tbody tr:not(.fila-marca) td:nth-child(4) {
-    text-align: center;
-  }
-
-  .tabla-impresion .precio-impreso {
-    font-weight: bold;
-    white-space: nowrap;
-  }
-
-  /* FILAS ALTERNADAS */
-
-  .tabla-impresion tbody tr:not(.fila-marca):nth-child(even) {
-    background: #e4e4e4;
-  }
-
-  /* MARCAS AMARILLAS */
-
-  .tabla-impresion .fila-marca {
     break-inside: avoid;
     page-break-inside: avoid;
+
+    break-after: page;
+    page-break-after: always;
   }
 
-  .tabla-impresion .fila-marca td {
-    padding: 2px 5px;
-    background: #ffe600 !important;
-    color: black;
-    border: 1px solid #555;
-    font-size: 9pt;
-    font-weight: 800;
-    line-height: 1.05;
-    text-align: center !important;
-    white-space: nowrap;
+  /* EVITAR HOJA VACÍA AL FINAL */
+
+  .hoja-impresa:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
-
-  .tabla-impresion tbody tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  /* ======================================
-     PIE IMPRESO
-     ====================================== */
-
-  .pie-impresion {
-    padding: 3px;
-    background: #dedede;
-    color: #111;
-    border: 1px solid #777;
-    border-top: none;
-    text-align: center;
-    font-size: 9pt;
-    font-weight: bold;
-    font-style: italic;
-    text-decoration: underline;
-    line-height: 1.1;
-  }
-
 }
+
