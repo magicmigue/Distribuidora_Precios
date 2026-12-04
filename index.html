@@ -5,15 +5,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Distribuidora Los Güeros | Catálogo</title>
+
 <link rel="stylesheet" href="styles.css">
 
 <style>
+
 /* DESCRIPCIONES DESPLEGABLES */
+
 .detalles-producto{
   margin-top:5px;
   max-width:100%;
   font-weight:normal;
 }
+
 .detalles-producto summary{
   display:inline-flex;
   align-items:center;
@@ -24,16 +28,20 @@
   cursor:pointer;
   list-style:none;
 }
+
 .detalles-producto summary::-webkit-details-marker{
   display:none;
 }
+
 .detalles-producto summary::after{
   content:"⌄";
   font-size:14px;
 }
+
 .detalles-producto[open] summary::after{
   transform:rotate(180deg);
 }
+
 .texto-descripcion{
   margin:8px 0 0;
   padding:9px;
@@ -46,30 +54,44 @@
   white-space:pre-line;
   overflow-wrap:anywhere;
 }
+
 .detalles-producto summary:focus-visible{
   outline:2px solid #bd0000;
   outline-offset:3px;
 }
+
 @media print{
-  .detalles-producto{display:none!important}
+  .detalles-producto{
+    display:none!important;
+  }
 }
+
 </style>
 </head>
+
 <body>
 
 <!-- ENCABEZADO PRINCIPAL -->
+
 <header class="encabezado">
+
   <div class="marca">
+
     <img
       src="Logo.png"
       alt="Distribuidora Los Güeros"
       class="logo-imagen"
     >
+
   </div>
+
 </header>
 
 <!-- CONTENIDO PRINCIPAL -->
+
 <main class="contenedor">
+
+  <!-- HERRAMIENTAS -->
 
   <section class="herramientas">
 
@@ -86,16 +108,24 @@
       name="filtroMarca"
       aria-label="Filtrar por marca"
     >
-      <option value="">Todas las marcas</option>
+
+      <option value="">
+        Todas las marcas
+      </option>
+
     </select>
 
-    <button type="button" id="btnImprimir">
+    <button
+      type="button"
+      id="btnImprimir"
+    >
       Imprimir catálogo
     </button>
 
   </section>
 
   <!-- CATÁLOGO DIGITAL -->
+
   <section
     id="catalogo"
     class="catalogo"
@@ -103,6 +133,7 @@
   ></section>
 
   <!-- LISTA EXCLUSIVA PARA IMPRESIÓN -->
+
   <section
     id="listaImpresion"
     class="lista-impresion"
@@ -112,28 +143,46 @@
 </main>
 
 <!-- PIE DE PÁGINA -->
+
 <footer class="pie-pagina">
+
   <p>Distribuidora Los Güeros</p>
+
   <p>Calidad y frescura para tu negocio</p>
+
 </footer>
 
 <!-- LIBRERÍA DE SUPABASE -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 "use strict";
 
+// ==========================================
 // CONFIGURACIÓN ORIGINAL
+// ==========================================
+
 const CLAVE_PRODUCTOS="losGuerosProductos";
 
-const catalogo=document.getElementById("catalogo");
-const listaImpresion=document.getElementById("listaImpresion");
-const buscador=document.getElementById("buscador");
-const filtroMarca=document.getElementById("filtroMarca");
-const btnImprimir=document.getElementById("btnImprimir");
+const catalogo=
+  document.getElementById("catalogo");
+
+const listaImpresion=
+  document.getElementById("listaImpresion");
+
+const buscador=
+  document.getElementById("buscador");
+
+const filtroMarca=
+  document.getElementById("filtroMarca");
+
+const btnImprimir=
+  document.getElementById("btnImprimir");
 
 // ==========================================
-// SUPABASE: DATOS COMPARTIDOS
+// SUPABASE
 // ==========================================
 
 const URL_SUPABASE =
@@ -142,26 +191,34 @@ const URL_SUPABASE =
 const CLAVE_PUBLICA_SUPABASE =
   "sb_publishable_FJPpnnO5CF5VEDncGsXO1g_mP0r5aGo";
 
-const clienteSupabase=window.supabase.createClient(
-  URL_SUPABASE,
-  CLAVE_PUBLICA_SUPABASE
-);
+const clienteSupabase=
+  window.supabase.createClient(
+    URL_SUPABASE,
+    CLAVE_PUBLICA_SUPABASE
+  );
 
 let productosEnMemoria=[];
 let productosParaImprimir=[];
 let solicitudEnCurso=0;
 let imprimiendo=false;
+let datosCargados=false;
 
 function obtenerProductos(){
+
   return productosEnMemoria;
+
 }
 
+// ==========================================
 // CARGAR PRODUCTOS DESDE SUPABASE
+// ==========================================
 
 async function cargarProductosSupabase(){
+
   const solicitud=++solicitudEnCurso;
 
   try{
+
     const {data,error}=await clienteSupabase
       .from("productos")
       .select("*")
@@ -171,11 +228,15 @@ async function cargarProductosSupabase(){
 
     if(solicitud!==solicitudEnCurso) return;
 
-    productosEnMemoria=Array.isArray(data)?data:[];
+    productosEnMemoria=
+      Array.isArray(data)?data:[];
+
+    datosCargados=true;
 
     renderizarCatalogo();
 
   }catch(error){
+
     console.error(
       "No se pudieron cargar los productos de Supabase:",
       error
@@ -184,14 +245,20 @@ async function cargarProductosSupabase(){
     if(solicitud!==solicitudEnCurso) return;
 
     if(!productosEnMemoria.length){
+
       catalogo.innerHTML=`
         <div class="vacio">
+
           No se pudo cargar el catálogo.
           Revisa tu conexión y vuelve a intentar.
+
         </div>
       `;
+
     }
+
   }
+
 }
 
 // ==========================================
@@ -199,15 +266,18 @@ async function cargarProductosSupabase(){
 // ==========================================
 
 function escaparHTML(valor){
+
   return String(valor??"")
     .replace(/&/g,"&amp;")
     .replace(/</g,"&lt;")
     .replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;")
     .replace(/'/g,"&#39;");
+
 }
 
 function formatoPrecio(valor){
+
   if(
     valor===null ||
     valor===undefined ||
@@ -219,99 +289,142 @@ function formatoPrecio(valor){
   );
 
   if(!Number.isFinite(numero)){
+
     return escaparHTML(valor);
+
   }
 
   return numero.toLocaleString("es-MX",{
+
     style:"currency",
     currency:"MXN"
+
   });
+
 }
 
 function obtenerNombre(producto){
+
   return String(
+
     producto.nombre ??
     producto.producto ??
     ""
+
   );
+
 }
 
 function obtenerMarca(producto){
+
   return String(
+
     producto.marca ??
     producto.categoria ??
     "Sin marca"
+
   );
+
 }
 
 function obtenerImagen(producto){
+
   return String(
+
     producto.imagen ??
     producto.foto ??
     ""
+
   );
+
 }
 
 function obtenerPrecioKilo(producto){
+
   return (
+
     producto.precioKilo ??
     producto.precioKg ??
     producto.kilo ??
     ""
+
   );
+
 }
 
 function obtenerPrecioPieza(producto){
+
   return (
+
     producto.precioPieza ??
     producto.pieza ??
     ""
+
   );
+
 }
 
 function obtenerDescripcion(producto){
+
   return String(
     producto.descripcion??""
   ).trim();
+
 }
 
-// COMPATIBILIDAD ORIGINAL DE PESOS
+// ==========================================
+// COMPATIBILIDAD DE PESOS
+// ==========================================
 
 function obtenerPeso(producto){
+
   const peso=
+
     producto.peso ??
     producto.pesoPromedio ??
     producto.pesoAproximado ??
     "";
 
   if(
+
     peso===null ||
     peso===undefined ||
     String(peso).trim()===""
+
   ) return "";
 
   const unidad=String(
+
     producto.unidadPeso ??
     producto.unidad ??
     ""
+
   ).trim();
 
   const tipo=String(
+
     producto.tipoPeso ??
     "aproximado"
+
   ).toLowerCase();
 
-  const textoPeso=String(peso).trim();
+  const textoPeso=
+    String(peso).trim();
 
   const pesoConUnidad=unidad
+
     ? `${textoPeso} ${unidad}`
+
     : textoPeso;
 
   if(tipo==="fijo" || tipo==="exacto"){
+
     return `Peso: ${pesoConUnidad}`;
+
   }
 
   return `Peso aprox.: ${pesoConUnidad}`;
+
 }
 
 // ==========================================
@@ -319,15 +432,18 @@ function obtenerPeso(producto){
 // ==========================================
 
 function crearImagen(producto){
+
   const imagen=obtenerImagen(producto);
 
   if(!imagen){
+
     return `
       <span
         class="sin-imagen"
         aria-hidden="true"
       >🧀</span>
     `;
+
   }
 
   return `
@@ -338,6 +454,7 @@ function crearImagen(producto){
       loading="lazy"
     >
   `;
+
 }
 
 // ==========================================
@@ -345,28 +462,48 @@ function crearImagen(producto){
 // ==========================================
 
 function obtenerMarcas(productos){
+
   return [
-    ...new Set(productos.map(obtenerMarca))
-  ].sort((a,b)=>a.localeCompare(b,"es"));
+
+    ...new Set(
+      productos.map(obtenerMarca)
+    )
+
+  ].sort(
+    (a,b)=>a.localeCompare(b,"es")
+  );
+
 }
 
 function actualizarFiltro(productos){
+
   const seleccion=filtroMarca.value;
+
   const marcas=obtenerMarcas(productos);
 
   filtroMarca.innerHTML=
+
     '<option value="">Todas las marcas</option>';
 
   marcas.forEach(marca=>{
-    const opcion=document.createElement("option");
+
+    const opcion=
+      document.createElement("option");
+
     opcion.value=marca;
+
     opcion.textContent=marca;
+
     filtroMarca.appendChild(opcion);
+
   });
 
   if(marcas.includes(seleccion)){
+
     filtroMarca.value=seleccion;
+
   }
+
 }
 
 // ==========================================
@@ -374,18 +511,30 @@ function actualizarFiltro(productos){
 // ==========================================
 
 function crearDescripcion(producto){
-  const descripcion=obtenerDescripcion(producto);
+
+  const descripcion=
+    obtenerDescripcion(producto);
 
   if(!descripcion) return "";
 
   return `
+
     <details class="detalles-producto">
-      <summary>Ver descripción</summary>
+
+      <summary>
+        Ver descripción
+      </summary>
+
       <p class="texto-descripcion">
+
         ${escaparHTML(descripcion)}
+
       </p>
+
     </details>
+
   `;
+
 }
 
 // ==========================================
@@ -393,30 +542,44 @@ function crearDescripcion(producto){
 // ==========================================
 
 function crearTarjetaMarca(marca,productos){
+
   const filas=productos.map(producto=>{
+
     const nombre=obtenerNombre(producto);
+
     const peso=obtenerPeso(producto);
 
     return `
+
       <tr>
+
         <td>
+
           <div class="celda-producto">
 
             <div class="contenedor-miniatura">
+
               ${crearImagen(producto)}
+
             </div>
 
             <div class="informacion-producto">
 
               <span class="nombre-producto">
+
                 ${escaparHTML(nombre)}
+
               </span>
 
               ${
                 peso
+
                   ? `<small class="peso-producto">
+
                        ${escaparHTML(peso)}
+
                      </small>`
+
                   : ""
               }
 
@@ -425,53 +588,75 @@ function crearTarjetaMarca(marca,productos){
             </div>
 
           </div>
+
         </td>
 
         <td class="precio">
+
           ${formatoPrecio(
             obtenerPrecioKilo(producto)
           )}
+
         </td>
 
         <td class="precio">
+
           ${formatoPrecio(
             obtenerPrecioPieza(producto)
           )}
+
         </td>
+
       </tr>
+
     `;
+
   }).join("");
 
   return `
+
     <article class="tarjeta-marca">
 
       <h2>${escaparHTML(marca)}</h2>
 
       <table>
+
         <thead>
+
           <tr>
+
             <th>Producto</th>
+
             <th>Kg</th>
+
             <th>Pieza</th>
+
           </tr>
+
         </thead>
 
         <tbody>
+
           ${filas}
+
         </tbody>
+
       </table>
 
     </article>
+
   `;
+
 }
 
 // ==========================================
-// NUEVA IMPRESIÓN HORIZONTAL
+// IMPRESIÓN HORIZONTAL
 // ==========================================
 
 // COLORES AUTOMÁTICOS POR MARCA
 
 const COLORES_IMPRESION=[
+
   "#870000",
   "#164e78",
   "#326344",
@@ -482,207 +667,328 @@ const COLORES_IMPRESION=[
   "#39485f",
   "#705323",
   "#405e78"
+
 ];
 
 function obtenerColorMarca(marca){
+
   let numero=0;
 
   for(const letra of marca){
-    numero=(numero*31+letra.charCodeAt(0))>>>0;
+
+    numero=(
+      numero*31+letra.charCodeAt(0)
+    )>>>0;
+
   }
 
   return COLORES_IMPRESION[
+
     numero%COLORES_IMPRESION.length
+
   ];
+
 }
 
+// ==========================================
 // CREAR FILA DE PRODUCTO IMPRESO
+// ==========================================
 
 function crearFilaImpresa(producto){
+
   const imagen=obtenerImagen(producto);
+
   const nombre=obtenerNombre(producto);
+
   const peso=obtenerPeso(producto);
 
   const fila=document.createElement("tr");
 
   fila.innerHTML=`
+
     <td class="producto-impreso">
+
       <div class="producto-impreso-contenido">
 
         ${
           imagen
+
             ? `<div class="foto-impresa">
+
                  <img
+
                    src="${escaparHTML(imagen)}"
-                   alt="${escaparHTML(nombre)}"
+
+                   alt=""
+
                    loading="eager"
+
                  >
+
                </div>`
+
             : ""
         }
 
         <div class="texto-producto-impreso">
+
           <strong>
+
             ${escaparHTML(nombre)}
+
           </strong>
 
           ${
             peso
+
               ? `<small>
+
                    ${escaparHTML(peso)}
+
                  </small>`
+
               : ""
           }
+
         </div>
 
       </div>
+
     </td>
 
     <td class="precio-impreso">
-      ${formatoPrecio(obtenerPrecioKilo(producto))}
+
+      ${formatoPrecio(
+        obtenerPrecioKilo(producto)
+      )}
+
     </td>
 
     <td class="precio-impreso">
-      ${formatoPrecio(obtenerPrecioPieza(producto))}
+
+      ${formatoPrecio(
+        obtenerPrecioPieza(producto)
+      )}
+
     </td>
+
   `;
 
   return fila;
+
 }
 
-// CREAR RECUADRO DE MARCA
+// ==========================================
+// CREAR BLOQUE DE MARCA
+// ==========================================
 
-function crearBloqueImpreso(marca,continuacion=false){
-  const bloque=document.createElement("article");
+function crearBloqueImpreso(
+  marca,
+  continuacion=false
+){
 
-  bloque.className="bloque-marca-impreso";
+  const bloque=
+    document.createElement("article");
+
+  bloque.className=
+    "bloque-marca-impreso";
 
   bloque.style.setProperty(
+
     "--color-marca",
+
     obtenerColorMarca(marca)
+
   );
 
   bloque.innerHTML=`
+
     <h2>
+
       ${escaparHTML(marca)}
+
       ${continuacion?" (cont.)":""}
+
     </h2>
 
     <table class="tabla-marca-impresa">
 
       <colgroup>
-        <col style="width:54%">
-        <col style="width:23%">
-        <col style="width:23%">
+
+        <col style="width:56%">
+
+        <col style="width:22%">
+
+        <col style="width:22%">
+
       </colgroup>
 
       <thead>
+
         <tr>
+
           <th>PRODUCTO</th>
+
           <th>KG</th>
+
           <th>PIEZA</th>
+
         </tr>
+
       </thead>
 
       <tbody></tbody>
 
     </table>
+
   `;
 
   return bloque;
+
 }
 
-// CREAR CADA HOJA DE IMPRESIÓN
+// ==========================================
+// CREAR HOJA DE IMPRESIÓN
+// ==========================================
 
 function crearHojaImpresa(){
+
   const hoja=document.createElement("div");
 
   hoja.className="hoja-impresa";
 
   const fecha=new Date().toLocaleDateString(
+
     "es-MX",
+
     {
       day:"2-digit",
       month:"2-digit",
       year:"numeric"
     }
+
   );
 
   hoja.innerHTML=`
+
     <div class="cabecera-impresion">
 
       <div class="logo-impresion">
+
         <img
+
           src="Logo.png"
+
           alt="Distribuidora Los Güeros"
+
+          loading="eager"
+
         >
+
       </div>
 
       <div class="datos-impresion">
+
         <strong>LISTA DE PRECIOS</strong>
-        <p>DISTRIBUIDORA DE QUESOS Y CARNES FRÍAS</p>
+
+        <p>
+
+          DISTRIBUIDORA DE QUESOS Y CARNES FRÍAS
+
+        </p>
+
       </div>
 
       <div class="fecha-impresion">
+
         <strong>FECHA DE CONSULTA</strong>
+
         <span>${fecha}</span>
+
       </div>
 
     </div>
 
     <div class="columnas-impresion">
+
       <div class="columna-impresa"></div>
+
       <div class="columna-impresa"></div>
+
       <div class="columna-impresa"></div>
+
       <div class="columna-impresa"></div>
+
     </div>
 
     <div class="pie-impresion">
+
       <span>
+
         Tú pides, nosotros llevamos frescura.
+
       </span>
 
       <span>
+
         Gracias por tu preferencia
+
       </span>
 
       <span>
+
         Precios sujetos a cambios
+
       </span>
 
       <span class="numero-pagina"></span>
+
     </div>
+
   `;
 
   listaImpresion.appendChild(hoja);
 
   return hoja;
+
 }
 
 // ==========================================
-// PAGINACIÓN AUTOMÁTICA
+// PAGINACIÓN AUTOMÁTICA CORREGIDA
 // ==========================================
 
 function crearListaImpresion(productos){
 
-  listaImpresion.innerHTML="";
-
-  // Medición temporal fuera de pantalla.
+  listaImpresion.replaceChildren();
 
   listaImpresion.classList.add("midiendo");
 
   try{
 
-    let hoja=crearHojaImpresa();
+    let hoja;
 
-    let columnas=hoja.querySelectorAll(
-      ".columna-impresa"
-    );
+    let columnas;
 
     let indiceColumna=0;
 
+    function nuevaHoja(){
+
+      hoja=crearHojaImpresa();
+
+      columnas=hoja.querySelectorAll(
+        ".columna-impresa"
+      );
+
+      indiceColumna=0;
+
+    }
+
+    nuevaHoja();
+
     function columnaActual(){
+
       return columnas[indiceColumna];
+
     }
 
     function avanzarColumna(){
@@ -691,38 +997,71 @@ function crearListaImpresion(productos){
 
       if(indiceColumna>=columnas.length){
 
-        hoja=crearHojaImpresa();
+        nuevaHoja();
 
-        columnas=hoja.querySelectorAll(
-          ".columna-impresa"
-        );
-
-        indiceColumna=0;
       }
+
     }
+
+    // MEDICIÓN DEL ESPACIO REAL
 
     function excedeAltura(columna){
 
-      const ultimo=columna.lastElementChild;
-
-      if(!ultimo) return false;
-
-      return (
-        ultimo.getBoundingClientRect().bottom >
-        columna.getBoundingClientRect().bottom - 1
+      const elementos=Array.from(
+        columna.children
       );
+
+      const estilo=getComputedStyle(columna);
+
+      const separacion=
+        parseFloat(estilo.rowGap)||0;
+
+      const alturaOcupada=elementos.reduce(
+
+        (total,elemento)=>
+
+          total+
+          elemento.getBoundingClientRect().height,
+
+        0
+
+      )+
+
+      Math.max(
+        0,
+        elementos.length-1
+      )*separacion;
+
+      const alturaDisponible=
+        columna.getBoundingClientRect().height;
+
+      const limite=alturaDisponible>0
+
+        ? alturaDisponible
+
+        : 174*96/25.4;
+
+      return alturaOcupada>limite-2;
+
     }
+
+    // AGRUPAR PRODUCTOS POR MARCA
 
     const marcas=obtenerMarcas(productos);
 
     for(const marca of marcas){
 
       const productosMarca=productos.filter(
-        producto=>obtenerMarca(producto)===marca
+
+        producto=>
+          obtenerMarca(producto)===marca
+
       );
 
       let bloque=null;
+
       let cuerpo=null;
+
       let colocados=0;
 
       for(const producto of productosMarca){
@@ -737,29 +1076,30 @@ function crearListaImpresion(productos){
           columnaActual().appendChild(bloque);
 
           cuerpo=bloque.querySelector("tbody");
+
         }
 
         const fila=crearFilaImpresa(producto);
 
         cuerpo.appendChild(fila);
 
+        // SI NO CABE, PASAR A OTRA COLUMNA
+
         if(excedeAltura(columnaActual())){
 
           fila.remove();
 
           if(cuerpo.children.length===0){
+
             bloque.remove();
+
           }
 
-          if(columnaActual().children.length===0){
+          if(columnaActual().children.length>0){
 
-            throw new Error(
-              "Un producto supera el espacio imprimible: "+
-              obtenerNombre(producto)
-            );
+            avanzarColumna();
+
           }
-
-          avanzarColumna();
 
           bloque=crearBloqueImpreso(
             marca,
@@ -772,26 +1112,145 @@ function crearListaImpresion(productos){
 
           cuerpo.appendChild(fila);
 
+          // COMPACTAR PRODUCTOS MUY LARGOS
+
           if(excedeAltura(columnaActual())){
 
-            throw new Error(
-              "Un producto supera el espacio imprimible: "+
-              obtenerNombre(producto)
-            );
+            fila.classList.add("fila-compacta");
+
+            // SI TODAVÍA NO CABE,
+            // UTILIZAR UNA PÁGINA ESPECIAL
+
+            if(excedeAltura(columnaActual())){
+
+              bloque.remove();
+
+              if(
+                hoja.querySelector("tbody tr")
+              ){
+
+                nuevaHoja();
+
+              }
+
+              const area=hoja.querySelector(
+                ".columnas-impresion"
+              );
+
+              area.style.gridTemplateColumns=
+                "minmax(0,1fr)";
+
+              area.replaceChildren();
+
+              const columnaEspecial=
+                document.createElement("div");
+
+              columnaEspecial.className=
+                "columna-impresa";
+
+              area.appendChild(columnaEspecial);
+
+              columnaEspecial.appendChild(bloque);
+
+              // CONSERVAR TODO EL CONTENIDO
+              // MEDIANTE ESCALA PROPORCIONAL
+
+              if(excedeAltura(columnaEspecial)){
+
+                const alturaBloque=
+                  bloque.getBoundingClientRect().height;
+
+                const alturaDisponible=
+                  columnaEspecial.getBoundingClientRect().height;
+
+                if(
+                  alturaBloque>0 &&
+                  alturaDisponible>4
+                ){
+
+                  const escala=Math.min(
+
+                    1,
+
+                    (alturaDisponible-4)/
+                    alturaBloque
+
+                  );
+
+                  const envoltura=
+                    document.createElement("div");
+
+                  envoltura.style.height=
+                    `${alturaBloque*escala}px`;
+
+                  envoltura.style.flexShrink="0";
+
+                  columnaEspecial.appendChild(
+                    envoltura
+                  );
+
+                  envoltura.appendChild(bloque);
+
+                  bloque.style.transformOrigin=
+                    "top left";
+
+                  bloque.style.transform=
+                    `scale(${escala})`;
+
+                }
+
+              }
+
+              nuevaHoja();
+
+              bloque=null;
+
+              cuerpo=null;
+
+            }
+
           }
+
         }
 
         colocados++;
+
       }
+
     }
+
+    // MENSAJE SI NO HAY PRODUCTOS
 
     if(!productos.length){
 
       columnas[0].innerHTML=`
+
         <p class="vacio-impreso">
+
           No hay productos para mostrar.
+
         </p>
+
       `;
+
+    }
+
+    // ELIMINAR PÁGINAS VACÍAS
+
+    if(productos.length){
+
+      listaImpresion
+        .querySelectorAll(".hoja-impresa")
+        .forEach(pagina=>{
+
+          if(!pagina.querySelector("tbody tr")){
+
+            pagina.remove();
+
+          }
+
+        });
+
     }
 
     // NUMERACIÓN AUTOMÁTICA
@@ -805,13 +1264,14 @@ function crearListaImpresion(productos){
       pagina.querySelector(
         ".numero-pagina"
       ).textContent=
+
         `Página ${indice+1} de ${hojas.length}`;
 
     });
 
   }catch(error){
 
-    listaImpresion.innerHTML="";
+    listaImpresion.replaceChildren();
 
     throw error;
 
@@ -820,6 +1280,7 @@ function crearListaImpresion(productos){
     listaImpresion.classList.remove("midiendo");
 
   }
+
 }
 
 // ==========================================
@@ -829,14 +1290,19 @@ function crearListaImpresion(productos){
 async function esperarImagenesImpresion(){
 
   const imagenes=Array.from(
+
     listaImpresion.querySelectorAll("img")
+
   );
 
   await Promise.all(
+
     imagenes.map(imagen=>{
 
       if(imagen.complete){
+
         return Promise.resolve();
+
       }
 
       return new Promise(resolve=>{
@@ -848,35 +1314,46 @@ async function esperarImagenesImpresion(){
           clearTimeout(temporizador);
 
           imagen.removeEventListener(
-            "load",terminar
+            "load",
+            terminar
           );
 
           imagen.removeEventListener(
-            "error",terminar
+            "error",
+            terminar
           );
 
           resolve();
+
         }
 
         imagen.addEventListener(
-          "load",terminar
+          "load",
+          terminar
         );
 
         imagen.addEventListener(
-          "error",terminar
+          "error",
+          terminar
         );
 
         temporizador=setTimeout(
-          terminar,8000
+          terminar,
+          8000
         );
 
         if(imagen.complete){
+
           terminar();
+
         }
 
       });
+
     })
+
   );
+
 }
 
 // ==========================================
@@ -893,7 +1370,8 @@ function renderizarCatalogo(){
     .trim()
     .toLocaleLowerCase("es");
 
-  const marcaSeleccionada=filtroMarca.value;
+  const marcaSeleccionada=
+    filtroMarca.value;
 
   const filtrados=productos.filter(producto=>{
 
@@ -906,23 +1384,34 @@ function renderizarCatalogo(){
       .toLocaleLowerCase("es");
 
     const coincideTexto=
+
       nombre.includes(texto) ||
-      marca.toLocaleLowerCase("es").includes(texto) ||
+
+      marca.toLocaleLowerCase("es")
+        .includes(texto) ||
+
       descripcion.includes(texto);
 
     const coincideMarca=
+
       !marcaSeleccionada ||
+
       marca===marcaSeleccionada;
 
     return coincideTexto && coincideMarca;
+
   });
 
   if(filtrados.length===0){
 
     catalogo.innerHTML=`
+
       <div class="vacio">
+
         No hay productos para mostrar.
+
       </div>
+
     `;
 
   }else{
@@ -932,39 +1421,65 @@ function renderizarCatalogo(){
     catalogo.innerHTML=marcas.map(marca=>{
 
       const productosMarca=filtrados.filter(
-        producto=>obtenerMarca(producto)===marca
+
+        producto=>
+          obtenerMarca(producto)===marca
+
       );
 
       return crearTarjetaMarca(
+
         marca,
+
         productosMarca
+
       );
 
     }).join("");
+
   }
 
   productosParaImprimir=filtrados.slice();
+
 }
 
 // ==========================================
-// EVENTOS ORIGINALES
+// EVENTOS
 // ==========================================
 
 buscador.addEventListener(
+
   "input",
+
   renderizarCatalogo
+
 );
 
 filtroMarca.addEventListener(
+
   "change",
+
   renderizarCatalogo
+
 );
 
+// ==========================================
 // BOTÓN DE IMPRESIÓN
+// ==========================================
 
 btnImprimir.addEventListener("click",async()=>{
 
   if(imprimiendo) return;
+
+  if(!datosCargados){
+
+    alert(
+      "Espera a que termine de cargar el catálogo."
+    );
+
+    return;
+
+  }
 
   imprimiendo=true;
 
@@ -978,10 +1493,14 @@ btnImprimir.addEventListener("click",async()=>{
     renderizarCatalogo();
 
     if(document.fonts){
+
       await document.fonts.ready;
+
     }
 
-    crearListaImpresion(productosParaImprimir);
+    crearListaImpresion(
+      productosParaImprimir
+    );
 
     await esperarImagenesImpresion();
 
@@ -992,8 +1511,11 @@ btnImprimir.addEventListener("click",async()=>{
     console.error(error);
 
     alert(
+
       "No se pudo preparar la impresión. "+
+
       error.message
+
     );
 
   }finally{
@@ -1006,15 +1528,27 @@ btnImprimir.addEventListener("click",async()=>{
       "Imprimir catálogo";
 
   }
+
 });
 
+// ==========================================
 // COMPATIBILIDAD CON CTRL + P
+// ==========================================
 
 window.addEventListener("beforeprint",()=>{
 
   if(!imprimiendo){
 
     try{
+
+      if(!datosCargados){
+
+        listaImpresion.textContent=
+          "Espera a que termine de cargar el catálogo.";
+
+        return;
+
+      }
 
       crearListaImpresion(
         productosParaImprimir
@@ -1028,29 +1562,49 @@ window.addEventListener("beforeprint",()=>{
         "No se pudo preparar la lista de precios.";
 
     }
+
   }
+
 });
 
+// ==========================================
 // ACTUALIZAR AL VOLVER A LA PÁGINA
+// ==========================================
 
-window.addEventListener(
-  "focus",
-  cargarProductosSupabase
-);
+window.addEventListener("focus",()=>{
 
+  if(!imprimiendo){
+
+    cargarProductosSupabase();
+
+  }
+
+});
+
+// ==========================================
 // ACTUALIZAR CUANDO REGRESA INTERNET
+// ==========================================
 
 window.addEventListener(
+
   "online",
+
   cargarProductosSupabase
+
 );
 
+// ==========================================
 // CARGA INICIAL
+// ==========================================
 
 catalogo.innerHTML=`
+
   <div class="vacio">
+
     Cargando productos...
+
   </div>
+
 `;
 
 cargarProductosSupabase();
@@ -1059,4 +1613,5 @@ cargarProductosSupabase();
 
 </body>
 </html>
+
 
